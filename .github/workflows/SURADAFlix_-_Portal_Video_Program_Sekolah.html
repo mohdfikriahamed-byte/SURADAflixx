@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SURADAFlix | Portal Rasmi Video Program Sekolah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#10B981',
+                            amber: '#0D9488',
+                            dark: '#060D0A',
+                            card: '#0D1713',
+                            surface: '#13221C',
+                            brown: '#082F23'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060D0A;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.14) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(6, 78, 59, 0.25) 0px, transparent 60%);
+            color: #F4F4F5;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060D0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B332A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 13, 10, 0) 68%);
+        }
+        .card-gradient-1 { background: linear-gradient(135deg, #059669 0%, #064E3B 100%); }
+        .card-gradient-2 { background: linear-gradient(135deg, #10B981 0%, #0D9488 100%); }
+        .card-gradient-3 { background: linear-gradient(135deg, #34D399 0%, #047857 100%); }
+        .card-gradient-4 { background: linear-gradient(135deg, #14B8A6 0%, #115E59 100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white pb-20 lg:pb-0">
+
+    <!-- Notifikasi Toast (Ganti alert) -->
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Top Navbar -->
+    <header class="sticky top-0 z-40 bg-[#060D0A]/85 backdrop-blur-xl border-b border-emerald-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Kiri: Logo & Butang Menu Mobile -->
+            <div class="flex items-center gap-2.5">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-emerald-300/80 hover:text-white hover:bg-emerald-950/80 transition">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <a href="#" onclick="resetFilter()" class="flex items-center gap-2.5 group">
+                    <!-- Logo Ikon SVG Tema Hijau Gradien -->
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-green-700 p-0.5 shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition">
+                        <div class="w-full h-full bg-[#060D0A] rounded-[10px] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 3.868v16.264c0 .882.976 1.414 1.716.935l12.65-8.132a1.11 1.11 0 0 0 0-1.87L6.716 2.933C5.976 2.454 5 2.986 5 3.868z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-lg tracking-tight leading-none text-white">SURADA<span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Flix</span></span>
+                        <span class="text-[10px] font-medium text-emerald-400/80 tracking-wider uppercase">Arkib Digital Sekolah</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Tengah: Bar Carian Desktop -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i data-lucide="search" class="w-4 h-4 text-emerald-400/70 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" placeholder="Cari program sekolah, aktiviti, atau tahun..." 
+                    class="w-full bg-[#0D1713]/90 border border-emerald-900/60 text-sm text-white placeholder-zinc-500 rounded-full pl-10 pr-4 py-2 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition">
+            </div>
+
+            <!-- Kanan: Status Admin & Tindakan -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Butang Upload (Hanya muncul bila Admin Log Masuk) -->
+                <button id="btn-open-upload" onclick="openUploadModal()" class="hidden items-center gap-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Muat Naik Video</span>
+                </button>
+
+                <!-- Butang Log Masuk / Keluar Admin -->
+                <button id="btn-admin-auth" onclick="handleAdminAuthClick()" class="flex items-center gap-2 bg-[#0D1713] hover:bg-emerald-950/70 border border-emerald-800/60 text-zinc-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-full transition cursor-pointer">
+                    <span id="admin-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                    <span id="admin-btn-text">Mod Pelawat</span>
+                    <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Carian Terus & Pil Kategori Pantas untuk Telefon Pintar -->
+        <div class="md:hidden px-4 pb-3 pt-1 bg-[#060D0A]/90 border-b border-emerald-900/40 space-y-2.5">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-emerald-400/70 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="mobile-search-input" placeholder="Cari program sekolah, sukan, majlis..." 
+                    class="w-full bg-[#0D1713] border border-emerald-900/60 text-sm text-white placeholder-zinc-500 rounded-2xl pl-10 pr-9 py-2.5 focus:outline-none focus:border-emerald-400">
+                <button id="clear-mobile-search" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <!-- Pil Kategori Mendatar Mesra Sentuhan -->
+            <div id="mobile-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Dijana melalui JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Susun Atur Utama (Sidebar + Kandungan) -->
+    <div class="flex-1 flex max-w-7xl w-full mx-auto relative">
+        
+        <!-- Sidebar Navigasi (Desktop & Drawer Mobile) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#08110E] lg:bg-transparent border-r border-emerald-900/50 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-200 ease-in-out pt-6 px-4 shrink-0">
+            <div class="space-y-6">
+                <!-- Menu Utama -->
+                <div>
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-emerald-500/70 mb-2">Navigasi</p>
+                    <nav class="space-y-1">
+                        <button onclick="setNavTab('all')" id="nav-all" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 border border-emerald-500/30 transition">
+                            <i data-lucide="home" class="w-4 h-4"></i>
+                            <span>Koleksi Utama</span>
+                        </button>
+                        <button onclick="setNavTab('favorites')" id="nav-favorites" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-emerald-950/50 transition">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                                <span>Kegemaran Saya</span>
+                            </div>
+                            <span id="fav-count" class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/50 px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Kategori Program Sekolah -->
+                <div>
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-emerald-500/70 mb-2">Kategori Program</p>
+                    <nav class="space-y-1" id="category-list">
+                        <!-- Dijana melalui JS -->
+                    </nav>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Latar Belakang Gelap untuk Sidebar Mobile -->
+        <div id="sidebar-backdrop" onclick="closeMobileMenu()" class="fixed inset-0 bg-black/75 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Kawasan Kandungan Utama -->
+        <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 ambient-glow">
+            
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-xs text-zinc-400 mb-4">
+                <i data-lucide="home" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>SURADAFlix</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span id="breadcrumb-current" class="text-emerald-200 font-medium">Koleksi Utama</span>
+            </div>
+
+            <!-- Banner Hero Utama (Video Pilihan dengan Gradien Hijau) -->
+            <div id="hero-banner" class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0E241C] via-[#0B1914] to-[#08120E] border border-emerald-500/25 mb-7 shadow-2xl shadow-emerald-950/50">
+                <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+                    <div class="lg:col-span-7 p-5 sm:p-8 lg:p-10 z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-3.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Program Pilihan Sekolah</span>
+                        </div>
+                        <h1 id="hero-title" class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight mb-2.5 leading-tight">
+                            Sambutan Hari Kebangsaan & Bulan Kemerdekaan Peringkat Sekolah
+                        </h1>
+                        <p id="hero-desc" class="text-xs sm:text-sm text-zinc-300 line-clamp-2 mb-5 max-w-xl">
+                            Rakaman penuh perarakan unit beruniform, persembahan koir patriotik, dan gimik pelancaran bulan kemerdekaan oleh warga sekolah.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button id="hero-play-btn" onclick="playFeaturedVideo()" class="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-xs sm:text-sm px-5 sm:px-6 py-3 rounded-full shadow-lg shadow-emerald-500/30 transition cursor-pointer active:scale-95">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Tonton Sekarang</span>
+                            </button>
+                            <span id="hero-meta" class="text-xs text-emerald-200/80 bg-emerald-950/80 px-3.5 py-2 rounded-full border border-emerald-700/40">
+                                Kokurikulum • 2026
+                            </span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 h-48 sm:h-64 lg:h-full relative overflow-hidden">
+                        <img id="hero-img" src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80" 
+                            onerror="this.src='https://placehold.co/800x500/064E3B/34D399?text=SURADAFlix+Program'"
+                            alt="Program Sekolah" class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#0E241C] via-[#0E241C]/50 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris Playlist / Unit Penganjur -->
+            <section class="mb-7">
+                <div class="flex items-center justify-between mb-3.5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Playlist Unit & Penganjur</h2>
+                        <p class="text-xs text-zinc-400">Sentuh ikon unit untuk menapis rakaman</p>
+                    </div>
+                    <button onclick="filterByOrganizer('Semua')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition px-2.5 py-1 rounded-lg bg-emerald-500/10">
+                        Lihat Semua
+                    </button>
+                </div>
+                <div id="organizer-list" class="flex items-center gap-3.5 sm:gap-4 overflow-x-auto pb-2 no-scrollbar">
+                    <!-- Dijana melalui JS -->
+                </div>
+            </section>
+
+            <!-- Tajuk Bahagian & Kawalan Susunan -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <h2 id="section-title" class="text-lg sm:text-xl font-bold text-white">Semua Video Program</h2>
+                    <span id="video-count-badge" class="text-xs font-semibold bg-emerald-950 text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-700/50">0</span>
+                </div>
+
+                <!-- Penapis Tahun -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-zinc-400">Tahun:</span>
+                    <select id="year-filter" onchange="renderVideos()" class="bg-[#0D1713] border border-emerald-900/60 text-xs text-zinc-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+                        <option value="Semua">Semua Tahun</option>
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid Kad Video -->
+            <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Kad video dijana secara dinamik -->
+            </div>
+
+            <!-- Paparan Kosong (Jika tiada video ditemui) -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-14 px-4 bg-[#0D1713]/70 rounded-3xl border border-emerald-900/50">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-950/80 flex items-center justify-center text-emerald-500 mb-4 border border-emerald-800/40">
+                    <i data-lucide="film" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">Tiada video ditemui</h3>
+                <p class="text-sm text-zinc-400 max-w-md mb-4">Cuba ubah kata kunci carian atau pilih kategori program sekolah yang lain.</p>
+                <button onclick="resetFilter()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold rounded-full transition shadow-lg shadow-emerald-500/20">
+                    Set Semula Penapis
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BAR NAVIGASI BAWAH KHAS TELEFON PINTAR     -->
+    <!-- ========================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#07100C]/95 backdrop-blur-xl border-t border-emerald-900/60 px-2 py-1.5 flex items-center justify-around">
+        <button onclick="setNavTab('all')" id="bottom-nav-all" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-emerald-400 transition">
+            <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-semibold">Utama</span>
+        </button>
+        <button onclick="setNavTab('favorites')" id="bottom-nav-fav" class="relative flex flex-col items-center justify-center py-1 px-3 rounded-xl text-zinc-400 hover:text-white transition">
+            <i data-lucide="heart" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-medium">Kegemaran</span>
+            <span id="bottom-fav-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+        <button onclick="focusMobileSearch()" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-zinc-400 hover:text-white transition">
+            <i data-lucide="search" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-medium">Cari</span>
+        </button>
+        <button id="bottom-admin-action" onclick="handleBottomAdminAction()" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-zinc-400 hover:text-emerald-400 transition">
+            <i id="bottom-admin-icon" data-lucide="shield" class="w-5 h-5 mb-0.5"></i>
+            <span id="bottom-admin-label" class="text-[10px] font-medium">Admin</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: PEMAIN VIDEO (THEATER PLAYER)     -->
+    <!-- ========================================== -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-0 sm:p-6">
+        <div class="bg-[#0B1410] border-0 sm:border sm:border-emerald-900/60 rounded-none sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl flex flex-col h-full sm:h-auto sm:max-h-[92vh]">
+            <!-- Header Pemain -->
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-emerald-900/50 bg-[#08100C] shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-bold uppercase shrink-0" id="player-category">Kategori</span>
+                    <h3 id="player-title" class="text-sm sm:text-base font-bold text-white truncate">Tajuk Video</h3>
+                </div>
+                <button onclick="closePlayerModal()" class="p-2 rounded-full bg-emerald-950/80 hover:bg-red-500/20 hover:text-red-400 text-zinc-300 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Kontena Video + Senarai Seterusnya -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto flex-1">
+                <!-- Kawasan Video Utama -->
+                <div class="lg:col-span-8 flex flex-col bg-black">
+                    <div id="video-embed-container" class="aspect-video w-full bg-black relative flex items-center justify-center sticky top-0 z-10 lg:static">
+                        <!-- Iframe atau tag <video> dimasukkan di sini -->
+                    </div>
+                    <div class="p-4 sm:p-5 bg-[#0B1410]">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                            <div>
+                                <h2 id="player-full-title" class="text-base sm:text-xl font-bold text-white mb-1">Tajuk Penuh Program</h2>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                                    <span id="player-organizer" class="text-emerald-400 font-medium">Unit Kokurikulum</span>
+                                    <span>•</span>
+                                    <span id="player-date">12 Ogos 2026</span>
+                                    <span>•</span>
+                                    <span id="player-views">0 tontonan</span>
+                                </div>
+                            </div>
+                            <button id="player-fav-btn" onclick="toggleCurrentVideoFavorite()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-950/80 hover:bg-emerald-900 text-xs font-semibold text-white transition border border-emerald-800/50">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                                <span>Simpan</span>
+                            </button>
+                        </div>
+                        <p id="player-desc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-[#0F1C17] p-3.5 rounded-2xl border border-emerald-900/50">
+                            Keterangan program sekolah akan dipaparkan di sini.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sidebar "Fail Seterusnya" -->
+                <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-emerald-900/50 bg-[#08100C] p-4 flex flex-col">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400/80 mb-3 flex items-center justify-between">
+                        <span>Video Seterusnya</span>
+                        <span class="text-[10px] text-teal-400">Auto-Senarai</span>
+                    </h4>
+                    <div id="up-next-list" class="space-y-2.5">
+                        <!-- Senarai video lain dijana di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: LOG MASUK ADMIN (KAWALAN AKSES)    -->
+    <!-- ========================================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0D1713] border border-emerald-800/60 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Log Masuk Admin</h3>
+                        <p class="text-xs text-zinc-400">Portal pengurusan video sekolah</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-emerald-950">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="admin-login-form" onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Kata Laluan Pentadbir Sekolah</label>
+                    <input type="password" id="admin-password-input" required placeholder="Masukkan kata laluan..."
+                        class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-400">
+                    <p class="text-[11px] text-zinc-400 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Kata laluan demo: <strong class="text-emerald-300 select-all">admin123</strong></span>
+                    </p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-emerald-950 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg shadow-emerald-500/25 transition">
+                        Log Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: MUAT NAIK VIDEO (KHAS ADMIN)      -->
+    <!-- ========================================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0D1713] border border-emerald-800/60 rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-emerald-900/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
+                        <i data-lucide="video" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Muat Naik Video Program</h3>
+                        <p class="text-xs text-zinc-400">Tambah rakaman rasmi ke arkib SURADAFlix</p>
+                    </div>
+                </div>
+                <button onclick="closeUploadModal()" class="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-emerald-950">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="upload-video-form" onsubmit="handleVideoUpload(event)" class="space-y-4">
+                <!-- Tajuk Program -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Tajuk Program / Aktiviti *</label>
+                    <input type="text" id="vid-title" required placeholder="Contoh: Kejohanan Olahraga Tahunan Kali Ke-42"
+                        class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+
+                <!-- Kategori & Tahun -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Kategori *</label>
+                        <select id="vid-category" class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                            <option value="Kurikulum">Kurikulum</option>
+                            <option value="Kokurikulum">Kokurikulum</option>
+                            <option value="Hal Ehwal Murid">Hal Ehwal Murid (HEM)</option>
+                            <option value="Majlis Rasmi">Majlis Rasmi Sekolah</option>
+                            <option value="Sukan & Permainan">Sukan & Permainan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Tahun Program *</label>
+                        <select id="vid-year" class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Unit Penganjur -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Unit / Penganjur *</label>
+                    <select id="vid-organizer" class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                        <option value="Unit Kokurikulum">Unit Kokurikulum</option>
+                        <option value="Unit Kurikulum">Unit Kurikulum</option>
+                        <option value="Unit HEM">Unit Hal Ehwal Murid</option>
+                        <option value="PSS & Media">Pusat Sumber & TV PSS</option>
+                        <option value="PIBG Sekolah">PIBG Sekolah</option>
+                    </select>
+                </div>
+
+                <!-- Pilihan Sumber Video: Pautan YouTube ATAU Fail Video Lokal -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Sumber Video *</label>
+                    <div class="grid grid-cols-2 gap-2 mb-2.5 p-1 bg-[#060D0A] rounded-xl border border-emerald-900/60">
+                        <button type="button" id="tab-source-url" onclick="switchUploadSource('url')" class="py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white transition">
+                            Pautan YouTube / URL
+                        </button>
+                        <button type="button" id="tab-source-file" onclick="switchUploadSource('file')" class="py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition">
+                            Fail Video (MP4)
+                        </button>
+                    </div>
+
+                    <!-- Input URL -->
+                    <div id="source-url-box">
+                        <input type="url" id="vid-url" placeholder="https://www.youtube.com/watch?v=..." 
+                            class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                        <p class="text-[11px] text-zinc-500 mt-1">Sokong pautan YouTube atau pautan terus fail .mp4</p>
+                    </div>
+
+                    <!-- Input Fail Lokal -->
+                    <div id="source-file-box" class="hidden">
+                        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-emerald-800/70 hover:border-emerald-400 rounded-2xl cursor-pointer bg-[#060D0A]/70 transition">
+                            <div class="flex flex-col items-center justify-center pt-2 pb-3">
+                                <i data-lucide="file-video" class="w-7 h-7 text-emerald-400 mb-1"></i>
+                                <p id="file-name-label" class="text-xs text-zinc-300 font-medium">Klik untuk pilih fail MP4 / WebM</p>
+                                <p class="text-[10px] text-zinc-500">Maksimum disyorkan 100MB untuk pratonton pantas</p>
+                            </div>
+                            <input id="vid-file" type="file" accept="video/*" class="hidden" onchange="updateFileName(this)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Keterangan Ringkas -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Sinopsis / Keterangan Program</label>
+                    <textarea id="vid-desc" rows="3" placeholder="Tuliskan ringkasan aktiviti, tarikh berlangsung, dan pencapaian..."
+                        class="w-full bg-[#060D0A] border border-emerald-900/70 text-white rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-400"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-emerald-900/50">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-emerald-950 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg shadow-emerald-500/25 transition">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>Terbitkan Video</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SKRIP LOGIK APLIKASI SURADAFlix            -->
+    <!-- ========================================== -->
+    <script>
+        // Kata laluan admin lalai (boleh diubah mengikut keperluan sekolah)
+        const ADMIN_SECRET = "admin123";
+
+        // Keadaan Aplikasi (In-Memory State)
+        let isAdmin = false;
+        let currentCategory = "Semua";
+        let currentOrganizer = "Semua";
+        let currentNavTab = "all"; // 'all' atau 'favorites'
+        let uploadSourceMode = "url"; // 'url' atau 'file'
+        let activeVideoId = null;
+
+        // Data Organisasi / Unit Penganjur (Gradien Hijau & Teal)
+        const organizers = [
+            { name: "Semua", short: "ALL", color: "from-emerald-400 to-teal-600" },
+            { name: "Unit Kokurikulum", short: "UK", color: "from-green-500 to-emerald-700" },
+            { name: "Unit Kurikulum", short: "KR", color: "from-teal-400 to-cyan-700" },
+            { name: "Unit HEM", short: "HM", color: "from-lime-500 to-green-700" },
+            { name: "PSS & Media", short: "TV", color: "from-emerald-500 to-teal-800" },
+            { name: "PIBG Sekolah", short: "PB", color: "from-cyan-500 to-emerald-700" }
+        ];
+
+        // Senarai Kategori Program
+        const categories = [
+            { name: "Semua", icon: "layers" },
+            { name: "Majlis Rasmi", icon: "award" },
+            { name: "Kokurikulum", icon: "compass" },
+            { name: "Kurikulum", icon: "book-open" },
+            { name: "Hal Ehwal Murid", icon: "users" },
+            { name: "Sukan & Permainan", icon: "trophy" }
+        ];
+
+        // Data Sampel Video Program Sekolah
+        let videos = [
+            {
+                id: "vid-1",
+                title: "Sambutan Hari Kebangsaan & Bulan Kemerdekaan Peringkat Sekolah",
+                category: "Majlis Rasmi",
+                organizer: "Unit Kokurikulum",
+                year: "2026",
+                date: "31 Ogos 2026",
+                views: 342,
+                duration: "14:25",
+                gradient: "card-gradient-2",
+                thumbnail: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/aqz-KE-bpKQ",
+                description: "Rakaman penuh perarakan unit beruniform, persembahan koir patriotik, dan gimik pelancaran bulan kemerdekaan oleh warga sekolah.",
+                isFavorite: true
+            },
+            {
+                id: "vid-2",
+                title: "Kejohanan Merentas Desa & Sukan Tahunan Kali Ke-41",
+                category: "Sukan & Permainan",
+                organizer: "Unit Kokurikulum",
+                year: "2026",
+                date: "15 Julai 2026",
+                views: 518,
+                duration: "18:40",
+                gradient: "card-gradient-1",
+                thumbnail: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/LXb3EKWsInQ",
+                description: "Sorotan aksi larian merentas desa, perbarisan rumah sukan, serta penyampaian pingat kepada olahragawan dan olahragawati sekolah.",
+                isFavorite: false
+            },
+            {
+                id: "vid-3",
+                title: "Minggu STEM & Inovasi Digital Murid",
+                category: "Kurikulum",
+                organizer: "Unit Kurikulum",
+                year: "2026",
+                date: "22 Jun 2026",
+                views: 215,
+                duration: "09:12",
+                gradient: "card-gradient-3",
+                thumbnail: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/ysz5S6PUM-U",
+                description: "Pameran projek robotik, pertandingan roket air, dan pembentangan inovasi sains oleh kelab STEM sekolah.",
+                isFavorite: false
+            },
+            {
+                id: "vid-4",
+                title: "Program Watikah Pelantikan Pengawas & Pemimpin Muda",
+                category: "Hal Ehwal Murid",
+                organizer: "Unit HEM",
+                year: "2026",
+                date: "10 Februari 2026",
+                views: 289,
+                duration: "11:05",
+                gradient: "card-gradient-4",
+                thumbnail: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/jNQXAC9IVRw",
+                description: "Majlis penyerahan watikah pelantikan kepada Pengawas Sekolah, Pengawas Pusat Sumber, dan Pembimbing Rakan Sebaya.",
+                isFavorite: false
+            },
+            {
+                id: "vid-5",
+                title: "Buletin TV PSS: Bicara Buku & Nilam Perdana",
+                category: "Kurikulum",
+                organizer: "PSS & Media",
+                year: "2025",
+                date: "18 November 2025",
+                views: 194,
+                duration: "07:50",
+                gradient: "card-gradient-2",
+                thumbnail: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/aqz-KE-bpKQ",
+                description: "Liputan khas kru TV PSS sekolah sempena kempen galakan membaca dan anugerah tokoh NILAM peringkat sekolah.",
+                isFavorite: false
+            },
+            {
+                id: "vid-6",
+                title: "Mesyuarat Agung PIBG & Hari Anugerah Cemerlang",
+                category: "Majlis Rasmi",
+                organizer: "PIBG Sekolah",
+                year: "2025",
+                date: "04 Oktober 2025",
+                views: 410,
+                duration: "22:15",
+                gradient: "card-gradient-1",
+                thumbnail: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
+                videoType: "youtube",
+                videoUrl: "https://www.youtube.com/embed/LXb3EKWsInQ",
+                description: "Rakaman ucapan perasmian, pembentangan usul PIBG, serta penyampaian hadiah kecemerlangan akademik murid.",
+                isFavorite: false
+            }
+        ];
+
+        // Inisialisasi apabila halaman dimuatkan
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderCategories();
+            renderOrganizers();
+            updateFavoriteCount();
+            renderVideos();
+
+            // Event carian masa nyata
+            document.getElementById("search-input").addEventListener("input", renderVideos);
+            document.getElementById("mobile-search-input").addEventListener("input", (e) => {
+                const val = e.target.value;
+                document.getElementById("search-input").value = val;
+                const clearBtn = document.getElementById("clear-mobile-search");
+                if (val.length > 0) clearBtn.classList.remove("hidden");
+                else clearBtn.classList.add("hidden");
+                renderVideos();
+            });
+
+            // Toggle menu mobile
+            document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+                document.getElementById("sidebar").classList.remove("-translate-x-full");
+                document.getElementById("sidebar-backdrop").classList.remove("hidden");
+            });
+        });
+
+        function closeMobileMenu() {
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+            document.getElementById("sidebar-backdrop").classList.add("hidden");
+        }
+
+        function focusMobileSearch() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => {
+                document.getElementById("mobile-search-input").focus();
+            }, 250);
+        }
+
+        function clearSearchInput() {
+            document.getElementById("mobile-search-input").value = "";
+            document.getElementById("search-input").value = "";
+            document.getElementById("clear-mobile-search").classList.add("hidden");
+            renderVideos();
+        }
+
+        // Papar Notifikasi Toast
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const bgClass = type === "success" ? "bg-emerald-600 border-emerald-400" : 
+                            type === "error" ? "bg-red-600 border-red-500" : "bg-[#0D1713] border-emerald-700/70";
+            
+            toast.className = `${bgClass} border text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // PENGESAHAN ADMIN & KAWALAN UPLOAD
+        // ==========================================
+        function handleAdminAuthClick() {
+            if (isAdmin) {
+                isAdmin = false;
+                updateAdminUI();
+                renderVideos();
+                showToast("Anda telah keluar daripada Mod Admin.", "info");
+            } else {
+                document.getElementById("admin-login-modal").classList.remove("hidden");
+                document.getElementById("admin-password-input").focus();
+            }
+        }
+
+        function handleBottomAdminAction() {
+            if (isAdmin) {
+                openUploadModal();
+            } else {
+                handleAdminAuthClick();
+            }
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById("admin-login-modal").classList.add("hidden");
+            document.getElementById("admin-password-input").value = "";
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById("admin-password-input").value;
+            if (pass === ADMIN_SECRET) {
+                isAdmin = true;
+                closeAdminLoginModal();
+                updateAdminUI();
+                renderVideos();
+                showToast("Berjaya log masuk sebagai Admin SURADAFlix!", "success");
+            } else {
+                showToast("Kata laluan salah! Sila cuba lagi.", "error");
+            }
+        }
+
+        function updateAdminUI() {
+            const uploadBtn = document.getElementById("btn-open-upload");
+            const statusDot = document.getElementById("admin-status-dot");
+            const btnText = document.getElementById("admin-btn-text");
+            const authBtn = document.getElementById("btn-admin-auth");
+
+            const bottomAdminBtn = document.getElementById("bottom-admin-action");
+            const bottomAdminLabel = document.getElementById("bottom-admin-label");
+
+            if (isAdmin) {
+                uploadBtn.classList.remove("hidden");
+                uploadBtn.classList.add("flex");
+                statusDot.classList.remove("bg-zinc-500");
+                statusDot.classList.add("bg-emerald-400", "animate-pulse");
+                btnText.textContent = "Admin (Keluar)";
+                authBtn.classList.add("border-emerald-400/60", "bg-emerald-500/15");
+
+                bottomAdminBtn.classList.add("text-emerald-400");
+                bottomAdminLabel.textContent = "Muat Naik";
+            } else {
+                uploadBtn.classList.add("hidden");
+                uploadBtn.classList.remove("flex");
+                statusDot.classList.add("bg-zinc-500");
+                statusDot.classList.remove("bg-emerald-400", "animate-pulse");
+                btnText.textContent = "Mod Pelawat";
+                authBtn.classList.remove("border-emerald-400/60", "bg-emerald-500/15");
+
+                bottomAdminBtn.classList.remove("text-emerald-400");
+                bottomAdminLabel.textContent = "Admin";
+            }
+        }
+
+        // ==========================================
+        // MUAT NAIK VIDEO BARU (ADMIN SAHAJA)
+        // ==========================================
+        function openUploadModal() {
+            if (!isAdmin) return;
+            document.getElementById("upload-modal").classList.remove("hidden");
+        }
+
+        function closeUploadModal() {
+            document.getElementById("upload-modal").classList.add("hidden");
+            document.getElementById("upload-video-form").reset();
+            document.getElementById("file-name-label").textContent = "Klik untuk pilih fail MP4 / WebM";
+        }
+
+        function switchUploadSource(mode) {
+            uploadSourceMode = mode;
+            const urlTab = document.getElementById("tab-source-url");
+            const fileTab = document.getElementById("tab-source-file");
+            const urlBox = document.getElementById("source-url-box");
+            const fileBox = document.getElementById("source-file-box");
+
+            if (mode === "url") {
+                urlTab.className = "py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white transition";
+                fileTab.className = "py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition";
+                urlBox.classList.remove("hidden");
+                fileBox.classList.add("hidden");
+            } else {
+                fileTab.className = "py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white transition";
+                urlTab.className = "py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition";
+                fileBox.classList.remove("hidden");
+                urlBox.classList.add("hidden");
+            }
+        }
+
+        function updateFileName(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById("file-name-label").textContent = input.files[0].name;
+            }
+        }
+
+        // Tukar pautan YouTube biasa kepada format Embed
+        function parseVideoUrl(url) {
+            const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(ytRegex);
+            if (match && match[1]) {
+                return { type: "youtube", embedUrl: `https://www.youtube.com/embed/${match[1]}` };
+            }
+            return { type: "direct", embedUrl: url };
+        }
+
+        function handleVideoUpload(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const title = document.getElementById("vid-title").value.trim();
+            const category = document.getElementById("vid-category").value;
+            const year = document.getElementById("vid-year").value;
+            const organizer = document.getElementById("vid-organizer").value;
+            const desc = document.getElementById("vid-desc").value.trim() || "Rakaman rasmi program sekolah anjuran " + organizer + ".";
+
+            let videoType = "youtube";
+            let finalVideoUrl = "";
+
+            if (uploadSourceMode === "url") {
+                const rawUrl = document.getElementById("vid-url").value.trim();
+                if (!rawUrl) {
+                    showToast("Sila masukkan pautan video!", "error");
+                    return;
+                }
+                const parsed = parseVideoUrl(rawUrl);
+                videoType = parsed.type;
+                finalVideoUrl = parsed.embedUrl;
+            } else {
+                const fileInput = document.getElementById("vid-file");
+                if (!fileInput.files || !fileInput.files[0]) {
+                    showToast("Sila pilih fail video daripada peranti anda!", "error");
+                    return;
+                }
+                videoType = "local";
+                finalVideoUrl = URL.createObjectURL(fileInput.files[0]);
+            }
+
+            const gradients = ["card-gradient-1", "card-gradient-2", "card-gradient-3", "card-gradient-4"];
+            const randomGrad = gradients[Math.floor(Math.random() * gradients.length)];
+
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric" });
+
+            const newVideo = {
+                id: "vid-" + Date.now(),
+                title: title,
+                category: category,
+                organizer: organizer,
+                year: year,
+                date: formattedDate,
+                views: 1,
+                duration: "BARU",
+                gradient: randomGrad,
+                thumbnail: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80",
+                videoType: videoType,
+                videoUrl: finalVideoUrl,
+                description: desc,
+                isFavorite: false
+            };
+
+            videos.unshift(newVideo);
+            closeUploadModal();
+            resetFilter();
+            showToast("Video program sekolah berjaya diterbitkan!", "success");
+        }
+
+        function deleteVideo(id, event) {
+            event.stopPropagation();
+            if (!isAdmin) return;
+            videos = videos.filter(v => v.id !== id);
+            updateFavoriteCount();
+            renderVideos();
+            showToast("Video telah dipadam daripada koleksi.", "info");
+        }
+
+        // ==========================================
+        // PENAPISAN & PAPARAN KANDUNGAN
+        // ==========================================
+        function renderCategories() {
+            const container = document.getElementById("category-list");
+            container.innerHTML = categories.map(cat => {
+                const active = currentCategory === cat.name;
+                return `
+                    <button onclick="filterByCategory('${cat.name}')" 
+                        class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${
+                            active 
+                            ? 'bg-emerald-950/90 text-white border border-emerald-500/40' 
+                            : 'text-zinc-400 hover:text-white hover:bg-emerald-950/40'
+                        }">
+                        <i data-lucide="${cat.icon}" class="w-4 h-4 ${active ? 'text-emerald-400' : ''}"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join("");
+
+            // Jana juga pil kategori mendatar untuk telefon pintar
+            const mobilePills = document.getElementById("mobile-category-pills");
+            if (mobilePills) {
+                mobilePills.innerHTML = categories.map(cat => {
+                    const active = currentCategory === cat.name;
+                    return `
+                        <button onclick="filterByCategory('${cat.name}')" 
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
+                                active 
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/25' 
+                                : 'bg-[#0D1713] text-zinc-300 border border-emerald-900/60 hover:border-emerald-500/40'
+                            }">
+                            ${cat.name}
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderOrganizers() {
+            const container = document.getElementById("organizer-list");
+            container.innerHTML = organizers.map(org => {
+                const active = currentOrganizer === org.name;
+                return `
+                    <button onclick="filterByOrganizer('${org.name}')" class="flex flex-col items-center gap-2 shrink-0 group cursor-pointer">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 transition ${active ? 'ring-2 ring-emerald-400 scale-105' : 'opacity-80 group-hover:opacity-100'}">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br ${org.color} flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-lg">
+                                ${org.short}
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-medium max-w-[76px] truncate ${active ? 'text-emerald-400 font-semibold' : 'text-zinc-400 group-hover:text-zinc-200'}">
+                            ${org.name.replace('Unit ', '')}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function setNavTab(tab) {
+            currentNavTab = tab;
+            document.getElementById("nav-all").className = tab === "all" 
+                ? "nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 border border-emerald-500/30 transition"
+                : "nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-emerald-950/50 transition";
+            
+            document.getElementById("nav-favorites").className = tab === "favorites"
+                ? "nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 border border-emerald-500/30 transition"
+                : "nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-emerald-950/50 transition";
+
+            // Kemas kini bar navigasi bawah telefon pintar
+            const bAll = document.getElementById("bottom-nav-all");
+            const bFav = document.getElementById("bottom-nav-fav");
+            if (bAll && bFav) {
+                bAll.className = tab === "all" 
+                    ? "flex flex-col items-center justify-center py-1 px-3 rounded-xl text-emerald-400 transition"
+                    : "flex flex-col items-center justify-center py-1 px-3 rounded-xl text-zinc-400 hover:text-white transition";
+                bFav.className = tab === "favorites"
+                    ? "relative flex flex-col items-center justify-center py-1 px-3 rounded-xl text-emerald-400 transition"
+                    : "relative flex flex-col items-center justify-center py-1 px-3 rounded-xl text-zinc-400 hover:text-white transition";
+            }
+
+            document.getElementById("breadcrumb-current").textContent = tab === "favorites" ? "Kegemaran Saya" : "Koleksi Utama";
+            closeMobileMenu();
+            renderVideos();
+        }
+
+        function filterByCategory(cat) {
+            currentCategory = cat;
+            document.getElementById("breadcrumb-current").textContent = cat === "Semua" ? "Koleksi Utama" : cat;
+            renderCategories();
+            closeMobileMenu();
+            renderVideos();
+        }
+
+        function filterByOrganizer(org) {
+            currentOrganizer = org;
+            renderOrganizers();
+            renderVideos();
+        }
+
+        function resetFilter() {
+            currentCategory = "Semua";
+            currentOrganizer = "Semua";
+            currentNavTab = "all";
+            document.getElementById("search-input").value = "";
+            document.getElementById("mobile-search-input").value = "";
+            document.getElementById("year-filter").value = "Semua";
+            setNavTab("all");
+            renderCategories();
+            renderOrganizers();
+            renderVideos();
+        }
+
+        function toggleFavorite(id, event) {
+            if (event) event.stopPropagation();
+            const vid = videos.find(v => v.id === id);
+            if (vid) {
+                vid.isFavorite = !vid.isFavorite;
+                updateFavoriteCount();
+                renderVideos();
+                if (activeVideoId === id) {
+                    updatePlayerFavoriteButton(vid.isFavorite);
+                }
+                showToast(vid.isFavorite ? "Ditambah ke senarai kegemaran." : "Dibuang daripada kegemaran.", "info");
+            }
+        }
+
+        function updateFavoriteCount() {
+            const count = videos.filter(v => v.isFavorite).length;
+            document.getElementById("fav-count").textContent = count;
+            const dot = document.getElementById("bottom-fav-dot");
+            if (dot) {
+                if (count > 0) dot.classList.remove("hidden");
+                else dot.classList.add("hidden");
+            }
+        }
+
+        function renderVideos() {
+            const query = document.getElementById("search-input").value.toLowerCase().trim();
+            const yearFilter = document.getElementById("year-filter").value;
+
+            const filtered = videos.filter(vid => {
+                const matchTab = currentNavTab === "all" || vid.isFavorite;
+                const matchCat = currentCategory === "Semua" || vid.category === currentCategory;
+                const matchOrg = currentOrganizer === "Semua" || vid.organizer === currentOrganizer;
+                const matchYear = yearFilter === "Semua" || vid.year === yearFilter;
+                const matchQuery = !query || 
+                    vid.title.toLowerCase().includes(query) || 
+                    vid.description.toLowerCase().includes(query) ||
+                    vid.organizer.toLowerCase().includes(query) ||
+                    vid.category.toLowerCase().includes(query);
+
+                return matchTab && matchCat && matchOrg && matchYear && matchQuery;
+            });
+
+            // Kemas kini tajuk bahagian
+            let titleText = currentNavTab === "favorites" ? "Video Kegemaran Saya" : 
+                            currentCategory !== "Semua" ? `Program: ${currentCategory}` : "Semua Video Program";
+            if (currentOrganizer !== "Semua") titleText += ` (${currentOrganizer})`;
+            
+            document.getElementById("section-title").textContent = titleText;
+            document.getElementById("video-count-badge").textContent = filtered.length;
+
+            const grid = document.getElementById("video-grid");
+            const emptyState = document.getElementById("empty-state");
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                emptyState.classList.add("flex");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+
+            grid.innerHTML = filtered.map(vid => `
+                <div onclick="openPlayerModal('${vid.id}')" class="group bg-[#0D1713] hover:bg-[#11201A] border border-emerald-900/50 hover:border-emerald-400/50 rounded-3xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer shadow-lg hover:shadow-emerald-500/15">
+                    <!-- Bahagian Visual / Thumbnail -->
+                    <div class="relative aspect-video overflow-hidden ${vid.gradient}">
+                        <img src="${vid.thumbnail}" 
+                            onerror="this.style.display='none'"
+                            alt="${vid.title}" 
+                            class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0D1713] via-black/20 to-transparent"></div>
+                        
+                        <!-- Watermark SURADAFlix -->
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-2.5 py-1 rounded-lg border border-emerald-400/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="text-[10px] font-bold tracking-wider text-white">SURADAFlix</span>
+                        </div>
+
+                        <!-- Butang Padam (Hanya Admin) -->
+                        ${isAdmin ? `
+                            <button onclick="deleteVideo('${vid.id}', event)" title="Padam Video" class="absolute top-3 right-3 p-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white shadow-lg transition z-10">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : `
+                            <span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-[10px] font-semibold text-emerald-200">
+                                ${vid.duration}
+                            </span>
+                        `}
+
+                        <!-- Ikon Main di Tengah -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white group-hover:bg-gradient-to-r group-hover:from-emerald-500 group-hover:to-teal-500 group-hover:border-emerald-300 group-hover:scale-110 transition-all shadow-xl">
+                                <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bahagian Maklumat Kad -->
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <h3 class="font-bold text-sm sm:text-base text-white group-hover:text-emerald-400 transition line-clamp-2 leading-snug">
+                                    ${vid.title}
+                                </h3>
+                                <button onclick="toggleFavorite('${vid.id}', event)" class="p-1.5 rounded-full hover:bg-emerald-950 transition shrink-0 ${vid.isFavorite ? 'text-rose-500' : 'text-zinc-500 hover:text-zinc-300'}">
+                                    <i data-lucide="heart" class="w-4 h-4 ${vid.isFavorite ? 'fill-current' : ''}"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2 mb-3">
+                                ${vid.description}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-emerald-900/50 flex items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center gap-1.5 text-zinc-400 truncate">
+                                <span class="font-medium text-zinc-300 truncate">${vid.organizer}</span>
+                                <span>•</span>
+                                <span>${vid.year}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-semibold shrink-0">
+                                ${vid.category}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // PEMAIN VIDEO & SENARAI SETERUSNYA
+        // ==========================================
+        function playFeaturedVideo() {
+            if (videos.length > 0) {
+                openPlayerModal(videos[0].id);
+            }
+        }
+
+        function openPlayerModal(id) {
+            const vid = videos.find(v => v.id === id);
+            if (!vid) return;
+
+            activeVideoId = id;
+            vid.views += 1; // Tambah kiraan tontonan
+
+            document.getElementById("player-category").textContent = vid.category;
+            document.getElementById("player-title").textContent = vid.title;
+            document.getElementById("player-full-title").textContent = vid.title;
+            document.getElementById("player-organizer").textContent = vid.organizer;
+            document.getElementById("player-date").textContent = vid.date;
+            document.getElementById("player-views").textContent = `${vid.views} tontonan`;
+            document.getElementById("player-desc").textContent = vid.description;
+            
+            updatePlayerFavoriteButton(vid.isFavorite);
+
+            // Muatkan pemain video (YouTube iframe atau HTML5 video)
+            const embedContainer = document.getElementById("video-embed-container");
+            if (vid.videoType === "youtube") {
+                embedContainer.innerHTML = `
+                    <iframe class="w-full h-full" src="${vid.videoUrl}?autoplay=1&rel=0" 
+                        title="${vid.title}" frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+                    </iframe>
+                `;
+            } else {
+                embedContainer.innerHTML = `
+                    <video class="w-full h-full bg-black" controls autoplay>
+                        <source src="${vid.videoUrl}" type="video/mp4">
+                        Pelayar anda tidak menyokong tag video.
+                    </video>
+                `;
+            }
+
+            // Jana senarai "Video Seterusnya"
+            const upNextList = document.getElementById("up-next-list");
+            const otherVideos = videos.filter(v => v.id !== id);
+            upNextList.innerHTML = otherVideos.map(item => `
+                <div onclick="openPlayerModal('${item.id}')" class="flex items-center gap-3 p-2 rounded-2xl hover:bg-emerald-950/60 border border-transparent hover:border-emerald-800/60 transition cursor-pointer group">
+                    <div class="w-24 h-14 rounded-xl overflow-hidden shrink-0 relative ${item.gradient}">
+                        <img src="${item.thumbnail}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-85">
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/25">
+                            <i data-lucide="play" class="w-4 h-4 text-white fill-current"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h5 class="text-xs font-bold text-zinc-200 group-hover:text-emerald-400 line-clamp-2 leading-snug mb-1">${item.title}</h5>
+                        <p class="text-[10px] text-zinc-400 truncate">${item.organizer} • ${item.year}</p>
+                    </div>
+                </div>
+            `).join("");
+
+            document.getElementById("player-modal").classList.remove("hidden");
+            lucide.createIcons();
+            renderVideos(); // Kemas kini kiraan tontonan
+        }
+
+        function updatePlayerFavoriteButton(isFav) {
+            const btn = document.getElementById("player-fav-btn");
+            if (isFav) {
+                btn.className = "flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-500/20 border border-rose-500/40 text-xs font-semibold text-rose-400 transition";
+                btn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 fill-current"></i><span>Disimpan</span>`;
+            } else {
+                btn.className = "flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white transition";
+                btn.innerHTML = `<i data-lucide="heart" class="w-4 h-4"></i><span>Simpan</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function toggleCurrentVideoFavorite() {
+            if (activeVideoId) {
+                toggleFavorite(activeVideoId);
+            }
+        }
+
+        function closePlayerModal() {
+            document.getElementById("player-modal").classList.add("hidden");
+            // Hentikan video apabila modal ditutup
+            document.getElementById("video-embed-container").innerHTML = "";
+            activeVideoId = null;
+        }
+    </script>
+</body>
+</html>
